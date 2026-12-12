@@ -1,0 +1,54 @@
+name: Sync content from Vird
+
+# Vird (private) is the one source of the adhkar, the ayat and the cities. Every hour this checks its main branch and,
+# if a content file changed, publishes the new files here; GitHub Pages then serves them to the TV apps.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Fetch Vird's content files
+        env:
+          # A fine-grained token with read access to the contents of hussein82/Vird only.
+          VIRD_READ_TOKEN: ${{ secrets.VIRD_READ_TOKEN }}
+        run: |
+          if [ -z "$VIRD_READ_TOKEN" ]; then
+            echo "::error::The VIRD_READ_TOKEN secret is missing (see README.md)."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/assets"
+          for f in hisn.json ayat.json cities.json; do
+            curl -fsSL \
+              -H "Authorization: Bearer $VIRD_READ_TOKEN" \
+              -H "Accept: application/vnd.github.raw" \
+              "https://api.github.com/repos/hussein82/Vird/contents/app/src/main/assets/$f?ref=main" \
+              -o "$RUNNER_TEMP/assets/$f"
+          done
+
+      - name: Publish if changed
+        run: python3 tools/publish.py "$RUNNER_TEMP/assets" .
+
+      - name: Commit
+        run: |
+          if git status --porcelain v1 | grep -q .; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add v1
+            git commit -m "Content $(python3 -c 'import json;print(json.load(open("v1/manifest.json"))["version"])')"
+            git push
+          else
+            echo "No change."
+          fi
