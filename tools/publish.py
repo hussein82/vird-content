@@ -2,11 +2,16 @@
 """
 Publishes Vird's content for the TV apps.
 
-Reads hisn.json, ayat.json and cities.json from Vird's assets folder (the one source of the content), keeps only
-the fields the TV apps use, checks their shape, and writes them with a manifest into v1/:
+Reads hisn.json, ayat.json, cities.json and the Mushaf's translations (quran/mushaf/en.txt, tr.txt, meta.json) from
+Vird's assets folder (the one source of the content), checks their shape, and writes them with a manifest into v1/:
 
     v1/manifest.json   {"format": 1, "version": 202612121330, "minApp": 1, "files": {name: {"sha256", "size"}}}
     v1/hisn.json  v1/ayat.json  v1/cities.json
+    v1/quran/en.txt  v1/quran/tr.txt  (one line per ayah, as in Vird; en: the text, then a Tab and the footnotes)
+    v1/quran/sources.json  (the Mushaf's sources and the QuranEnc versions, for the apps' «About»)
+
+Every field is published as it is in Vird (16 Dec 2026, the owner: no difference between the apps). The one thing left
+out is the Android app's licensed mushaf font (the ayat's "q" and "qf"); the build stops if anything else would differ.
 
 The version changes only when a file's content changes, so the TV apps download nothing on other days.
 "format" is the folder: a change the old apps cannot read goes to v2/, and v1/ stays as it was for them.
@@ -40,22 +45,20 @@ def hisn(src):
     chapters = src.get("chapters")
     if not isinstance(chapters, list) or len(chapters) < 100:
         fail("hisn.json: chapters missing or too few")
-    out = []
     for c in chapters:
         if not isinstance(c.get("id"), int) or not c.get("ar") or not isinstance(c.get("items"), list):
             fail("hisn.json: bad chapter %r" % c.get("id"))
-        items = []
         for i in c["items"]:
             if not isinstance(i.get("n"), int) or not i.get("ar"):
                 fail("hisn.json: bad item in chapter %d" % c["id"])
-            items.append({k: i[k] for k in ("n", "ar", "count", "tr", "src_tr", "en", "tl") if k in i})
-        out.append({"id": c["id"], "ar": c["ar"], "tr": c.get("tr", ""), "en": c.get("en", ""), "items": items})
-    return {"version": src.get("version", 1), "source_ar": src.get("source_ar", ""), "source_tr": src.get("source_tr", ""),
-            "chapters": out}
+    return src
+
+
+# The mushaf-font fields (q, qf) belong to the Android app's licensed font and are not published.
+PRIVATE = ("q", "qf")
 
 
 def ayat(src):
-    # The mushaf-font fields (q, qf) belong to the Android app's licensed font and are not published.
     def clean(lst, name, least):
         if not isinstance(lst, list) or len(lst) < least:
             fail("ayat.json: %s missing or too few" % name)
@@ -63,13 +66,37 @@ def ayat(src):
         for a in lst:
             if not isinstance(a.get("s"), int) or not isinstance(a.get("a"), int) or not a.get("ar"):
                 fail("ayat.json: bad ayah in %s" % name)
-            res.append({k: a[k] for k in ("s", "a", "ar", "tr", "en") if k in a})
+            res.append({k: v for k, v in a.items() if k not in PRIVATE})
         return res
     surahs = src.get("surahs")
     if not isinstance(surahs, dict) or not surahs:
         fail("ayat.json: surahs missing")
-    return {"source": src.get("source", ""), "surahs": surahs, "daily": clean(src.get("daily"), "daily", 300),
-            "friday": clean(src.get("friday", []), "friday", 0), "ayat": clean(src.get("ayat", []), "ayat", 0)}
+    out = {k: v for k, v in src.items() if k not in ("daily", "friday", "ayat")}
+    out.update(daily=clean(src.get("daily"), "daily", 300), friday=clean(src.get("friday", []), "friday", 0),
+               ayat=clean(src.get("ayat", []), "ayat", 0))
+    return out
+
+
+AYAT = 6236
+
+
+def quran(mushaf):
+    """The Mushaf's two translations, byte for byte as in Vird, and its sources."""
+    out = {}
+    for lang in ("en", "tr"):
+        with open(os.path.join(mushaf, lang + ".txt"), "rb") as f:
+            data = f.read()
+        lines = data.decode("utf-8").split("\n")
+        if lines and lines[-1] == "":
+            lines.pop()
+        if len(lines) != AYAT or any(not l.strip() for l in lines):
+            fail("quran/%s.txt: %d lines, want %d, none empty" % (lang, len(lines), AYAT))
+        out["quran/%s.txt" % lang] = data
+    meta = load(os.path.join(mushaf, "meta.json"))
+    if not meta.get("sources"):
+        fail("quran/meta.json: sources missing")
+    out["quran/sources.json"] = dump(meta["sources"])
+    return out
 
 
 def cities(src):
@@ -79,7 +106,20 @@ def cities(src):
         if not all(k in c for k in ("ar", "tr", "cc", "lat", "lng", "tz")):
             fail("cities.json: bad city %r" % c)
     # Order is kept as it is: the apps save the chosen city by its place in this list.
-    return [{k: c[k] for k in ("ar", "tr", "en", "cc", "lat", "lng", "tz") if k in c} for c in src]
+    return src
+
+
+def same(assets, files):
+    """Stops if a published file differs from Vird's in anything but the private fields."""
+    def strip(o):
+        if isinstance(o, dict):
+            return {k: strip(v) for k, v in o.items() if k not in PRIVATE}
+        if isinstance(o, list):
+            return [strip(v) for v in o]
+        return o
+    for name in ("hisn.json", "ayat.json", "cities.json"):
+        if json.loads(files[name].decode("utf-8")) != strip(load(os.path.join(assets, name))):
+            fail(name + " differs from Vird's")
 
 
 def main():
@@ -94,6 +134,8 @@ def main():
         "ayat.json": dump(ayat(load(os.path.join(assets, "ayat.json")))),
         "cities.json": dump(cities(load(os.path.join(assets, "cities.json")))),
     }
+    files.update(quran(os.path.join(assets, "quran", "mushaf")))
+    same(assets, files)
     entries = {name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)} for name, data in files.items()}
 
     manifest_path = os.path.join(out, "manifest.json")
@@ -103,6 +145,7 @@ def main():
         return
 
     for name, data in files.items():
+        os.makedirs(os.path.dirname(os.path.join(out, name)), exist_ok=True)
         with open(os.path.join(out, name), "wb") as f:
             f.write(data)
     version = int(datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M"))

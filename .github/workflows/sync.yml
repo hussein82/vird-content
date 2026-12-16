@@ -1,6 +1,6 @@
 name: Sync content from Vird
 
-# Vird (private) is the one source of the adhkar, the ayat and the cities. Every hour this checks its main branch and,
+# Vird (private) is the one source of the adhkar, the ayat, the cities and the Mushaf's translations. Every hour this checks its main branch and,
 # if a content file changed, publishes the new files here; GitHub Pages then serves them to the TV apps.
 on:
   schedule:
@@ -29,8 +29,8 @@ jobs:
             echo "::error::The VIRD_READ_TOKEN secret is missing (see README.md)."
             exit 1
           fi
-          mkdir -p "$RUNNER_TEMP/assets"
-          for f in hisn.json ayat.json cities.json; do
+          mkdir -p "$RUNNER_TEMP/assets/quran/mushaf"
+          for f in hisn.json ayat.json cities.json quran/mushaf/en.txt quran/mushaf/tr.txt quran/mushaf/meta.json; do
             curl -fsSL \
               -H "Authorization: Bearer $VIRD_READ_TOKEN" \
               -H "Accept: application/vnd.github.raw" \

@@ -1,12 +1,15 @@
 # vird-content
 
-The public copy of **Vird**'s content (Hisn al-Muslim, the daily ayat, the cities) for the Vird TV apps
+The public copy of **Vird**'s content (Hisn al-Muslim, the daily ayat, the cities, the Mushaf's Turkish and English
+translations) for the Vird TV apps
 (LG webOS, Samsung Tizen). The apps carry the content inside them and, when online, check here at most once a day
 for a newer version.
 
 - Served by GitHub Pages: `https://hussein82.github.io/vird-content/v1/manifest.json`
 - **Do not edit the files here by hand.** The source is the private repo `hussein82/Vird`
   (`app/src/main/assets/`). The workflow `sync.yml` checks it every hour and publishes any change.
+- Every file is published exactly as in Vird, so all the apps show the same thing (16 Dec 2026). The only field left
+  out is the Android app's licensed mushaf font (`q`, `qf` in ayat.json); `tools/publish.py` stops if anything else differs.
 - `v1/manifest.json` holds the content version, the minimum app version that reads it, and a SHA-256 for each file.
   The apps accept a file only if its hash matches.
 - A change in the files' structure that older apps cannot read goes to a new folder (`v2/`), leaving `v1/` as it is.
@@ -24,5 +27,7 @@ GitHub pauses hourly workflows in a public repo after 60 days without a commit; 
 ## Sources
 
 - Hisn al-Muslim: hisnmuslim.com; Turkish: Hısnu'l-Müslim Türkçe tercümesi.
-- Quran text: King Fahd Complex (KFGQPC Uthmanic Hafs); English: Saheeh International; Turkish: Diyanet Vakfı (via Tanzil).
+- Quran text: King Fahd Complex (KFGQPC Uthmanic Hafs 3.0, via quran-text, CC BY 4.0).
+- Translations of the meanings: QuranEnc.com, published unchanged: `english_saheeh` (Saheeh International) and
+  `turkish_shahin` (Diyanet Vakfı); their versions are in `v1/quran/sources.json`.
 - Cities: GeoNames (CC BY 4.0).

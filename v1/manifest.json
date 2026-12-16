@@ -1,19 +1,31 @@
 {
  "format": 1,
- "version": 202612150500,
+ "version": 202612160557,
  "minApp": 1,
  "files": {
   "hisn.json": {
-   "sha256": "3f1511246deea950b7974e6ec19cbd9370d3308d55c2b21b75cac229f6388a42",
-   "size": 318072
+   "sha256": "38aef90de962088010e18a774aeeddf078e38a4d17e4ded26a4fe96623158f44",
+   "size": 325821
   },
   "ayat.json": {
-   "sha256": "a859e27b0625280cc43ab7db1c5af253cbc729fc7f0b106272fed5f81a6ff569",
-   "size": 162771
+   "sha256": "302b75fdaa176a9e6cbf76388a173241efe10a73ddf91d8281bdde1aa9c1fa40",
+   "size": 138999
   },
   "cities.json": {
    "sha256": "5831337407e0f01ae24e1b46817c15708c1662b84fc322c3785a9593f9ed505d",
    "size": 80194
+  },
+  "quran/en.txt": {
+   "sha256": "faf4b7f464c0c9b3f0e3b626a7e6b5f079dde9b3122f131444e4a29a83942e1a",
+   "size": 1044366
+  },
+  "quran/tr.txt": {
+   "sha256": "c154c0a5a2056d7bd44d5959261b1e790ce9385aed8f525ed438b1fb2f5ec608",
+   "size": 915869
+  },
+  "quran/sources.json": {
+   "sha256": "2786e2847384a654122e40b1f0030ebc1d55726792fb499b06e31d81a9271f99",
+   "size": 1261
   }
  }
 }
