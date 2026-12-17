@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 202612160557,
+ "version": 202612171910,
  "minApp": 1,
  "files": {
   "hisn.json": {
@@ -8,8 +8,8 @@
    "size": 325821
   },
   "ayat.json": {
-   "sha256": "302b75fdaa176a9e6cbf76388a173241efe10a73ddf91d8281bdde1aa9c1fa40",
-   "size": 138999
+   "sha256": "cd6e9f28a0435be1d1fa9df5293c411160983c9f61ba5c071e390d337e2dcc3d",
+   "size": 215990
   },
   "cities.json": {
    "sha256": "5831337407e0f01ae24e1b46817c15708c1662b84fc322c3785a9593f9ed505d",
