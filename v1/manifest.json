@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 202612171910,
+ "version": 202612190750,
  "minApp": 1,
  "files": {
   "hisn.json": {
@@ -12,8 +12,8 @@
    "size": 215990
   },
   "cities.json": {
-   "sha256": "5831337407e0f01ae24e1b46817c15708c1662b84fc322c3785a9593f9ed505d",
-   "size": 80194
+   "sha256": "e398b2cf93511700fc7547f006368b29ba710ac9f73d1506ad52fb610363ca34",
+   "size": 80296
   },
   "quran/en.txt": {
    "sha256": "faf4b7f464c0c9b3f0e3b626a7e6b5f079dde9b3122f131444e4a29a83942e1a",
