@@ -14,12 +14,6 @@ for a newer version.
   The apps accept a file only if its hash matches.
 - A change in the files' structure that older apps cannot read goes to a new folder (`v2/`), leaving `v1/` as it is.
 
-## Privacy policy and terms
-
-- `https://hussein82.github.io/vird-content/privacy/` and `/terms/` (31 Dec 2026): Vird's official pages, so that they
-  do not depend on a domain. Google Play links to the first: **never delete, rename or make this repo private.**
-- The source is `store/privacy/` and `store/terms/` in Vird; `sync.yml` does not copy them, so copy them here after a change.
-
 ## Setup (once)
 
 1. **Pages:** Settings → Pages → Source: *Deploy from a branch*, Branch: `main`, folder `/ (root)`.
