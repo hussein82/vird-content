@@ -1,11 +1,11 @@
 {
  "format": 1,
- "version": 202612190750,
+ "version": 202701021613,
  "minApp": 1,
  "files": {
   "hisn.json": {
-   "sha256": "38aef90de962088010e18a774aeeddf078e38a4d17e4ded26a4fe96623158f44",
-   "size": 325821
+   "sha256": "a38e3fc44aa5c705177314896d4128ee21f1a4a495456a7b5516a7968140a3e3",
+   "size": 326089
   },
   "ayat.json": {
    "sha256": "cd6e9f28a0435be1d1fa9df5293c411160983c9f61ba5c071e390d337e2dcc3d",
